@@ -27,10 +27,11 @@ if [[ "${BUILD_RELEASE_AAB:-1}" == 1 ]]; then
     fi
 fi
 stage="$(mktemp -d "$HOME/minigames-build.XXXXXXXX")"
-mkdir -p "$stage/games/maze"
+mkdir -p "$stage/games/maze" "$stage/games/sorting"
 cp "$repo/android/main.py" "$repo/android/buildozer.spec" "$repo/android/constraints.txt" "$stage/"
 cp "$repo/games/__init__.py" "$stage/games/"
 cp "$repo/games/maze/"{__init__,logic,themes}.py "$stage/games/maze/"
+cp "$repo/games/sorting/"{__init__,logic,android}.py "$stage/games/sorting/"
 cd "$stage"
 shopt -s nullglob
 if [[ "${BUILD_DEBUG_APK:-1}" == 1 ]]; then

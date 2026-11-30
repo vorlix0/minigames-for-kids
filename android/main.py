@@ -50,6 +50,7 @@ from games.maze.themes import (
     spaceship_parts,
     unicorn_parts,
 )
+from games.sorting.android import SortingWidget
 
 
 def rgba(color, alpha=1.0):
@@ -520,8 +521,28 @@ class MazeApp(App):
         )
         maze.bind(on_release=self.show_options)
         menu.add_widget(maze)
+        sorting = Button(
+            text="Sorting", font_size=dp(22), size_hint=(0.6, None),
+            height=dp(64), pos_hint={"center_x": 0.5},
+        )
+        sorting.bind(on_release=self.show_sorting)
+        menu.add_widget(sorting)
         menu.add_widget(Widget())
         self.screen_root.add_widget(menu)
+
+    def show_sorting(self, *_):
+        self.leave_game()
+        self.screen_root.clear_widgets()
+        bar = BoxLayout(size_hint_y=None, height=dp(56), spacing=dp(4), padding=dp(4))
+        game = SortingWidget()
+        back = Button(text="Menu")
+        back.bind(on_release=self.show_menu)
+        restart = Button(text="Play again")
+        restart.bind(on_release=game.restart)
+        bar.add_widget(back)
+        bar.add_widget(restart)
+        self.screen_root.add_widget(bar)
+        self.screen_root.add_widget(game)
 
     def show_options(self, *_):
         self.leave_game()
