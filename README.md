@@ -1,6 +1,7 @@
 # Minigames for Kids
 
-A collection of simple minigames written in Python: a maze and a sorting game.
+A collection of simple minigames written in Python: a maze, a sorting game,
+and animal memory.
 
 ## Getting Started
 
@@ -34,6 +35,13 @@ tap/click the bin. There are five bins and two items for each bin in every
 round. A wrong choice invites another try; there is no timer or penalty.
 Select **Play again** for a new round, or **Menu** to return to the games.
 
+## Animal memory
+
+Select **Memory** from the menu and choose 6, 8 or 12 cards. Tap or click two
+cards to find matching animals. Matched pairs stay visible; other cards turn
+back over. There is no timer, and each round ends with a short firework celebration.
+Select **Play again** to shuffle a new round.
+
 ## Android
 
 Build a debug APK and release AAB in Ubuntu or WSL with the Android SDK license accepted:
@@ -56,7 +64,7 @@ first build downloads the Android build tools.
 
 ### GitHub releases
 
-Push a tag matching `version` in `android/buildozer.spec` (for example `v0.8`)
+Push a tag matching `version` in `android/buildozer.spec` (for example `v0.9`)
 to run the Android release workflow. The resulting GitHub Release contains a
 debug APK and an AAB, signed when all signing secrets are available and unsigned
 otherwise. The workflow does not upload to Google Play.
@@ -98,8 +106,8 @@ After committing and pushing the workflow and app changes, create and push a
 new matching tag:
 
 ```bash
-git tag v0.8
-git push origin v0.8
+git tag v0.9
+git push origin v0.9
 ```
 
 Use a new version and tag for each release.

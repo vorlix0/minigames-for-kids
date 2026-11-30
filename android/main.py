@@ -51,6 +51,7 @@ from games.maze.themes import (
     unicorn_parts,
 )
 from games.sorting.android import SortingWidget
+from games.memory.android import MemoryWidget
 
 
 def rgba(color, alpha=1.0):
@@ -500,6 +501,8 @@ class MazeApp(App):
     def build(self):
         self.screen_root = BoxLayout(orientation="vertical")
         self.maze = None
+        self.memory = None
+        self.memory_cards = 8
         self.theme_name = "Space"
         self.color_name = "Blue"
         self.controls_side = "right"
@@ -527,6 +530,12 @@ class MazeApp(App):
         )
         sorting.bind(on_release=self.show_sorting)
         menu.add_widget(sorting)
+        memory = Button(
+            text="Memory", font_size=dp(22), size_hint=(0.6, None),
+            height=dp(64), pos_hint={"center_x": 0.5},
+        )
+        memory.bind(on_release=self.show_memory_options)
+        menu.add_widget(memory)
         menu.add_widget(Widget())
         self.screen_root.add_widget(menu)
 
@@ -543,6 +552,43 @@ class MazeApp(App):
         bar.add_widget(restart)
         self.screen_root.add_widget(bar)
         self.screen_root.add_widget(game)
+
+    def show_memory_options(self, *_):
+        self.leave_game()
+        self.screen_root.clear_widgets()
+        options = BoxLayout(orientation="vertical", padding=dp(16), spacing=dp(8))
+        options.add_widget(Label(text="Memory", font_size=dp(26)))
+        options.add_widget(Label(text="Number of cards", size_hint_y=None, height=dp(36)))
+        cards = Spinner(
+            text=str(self.memory_cards), values=["6", "8", "12"],
+            size_hint=(0.6, None), height=dp(56), pos_hint={"center_x": 0.5},
+        )
+        cards.bind(text=lambda _, value: setattr(self, "memory_cards", int(value)))
+        options.add_widget(cards)
+        start = Button(text="Start", font_size=dp(20), size_hint=(0.6, None),
+                       height=dp(56), pos_hint={"center_x": 0.5})
+        start.bind(on_release=self.show_memory)
+        options.add_widget(start)
+        back = Button(text="Back", size_hint=(0.6, None), height=dp(56),
+                      pos_hint={"center_x": 0.5})
+        back.bind(on_release=self.show_menu)
+        options.add_widget(back)
+        options.add_widget(Widget())
+        self.screen_root.add_widget(options)
+
+    def show_memory(self, *_):
+        self.leave_game()
+        self.screen_root.clear_widgets()
+        bar = BoxLayout(size_hint_y=None, height=dp(56), spacing=dp(4), padding=dp(4))
+        self.memory = MemoryWidget(pairs=self.memory_cards // 2)
+        back = Button(text="Options")
+        back.bind(on_release=self.show_memory_options)
+        restart = Button(text="Play again")
+        restart.bind(on_release=self.memory.restart)
+        bar.add_widget(back)
+        bar.add_widget(restart)
+        self.screen_root.add_widget(bar)
+        self.screen_root.add_widget(self.memory)
 
     def show_options(self, *_):
         self.leave_game()
@@ -640,6 +686,10 @@ class MazeApp(App):
         self.footer_background.size = self.footer.size
 
     def leave_game(self):
+        if self.memory is not None:
+            self.memory.cancel_hide()
+            self.memory.cancel_celebration()
+            self.memory = None
         if self.maze is None:
             return
         self.maze.stop_move()
