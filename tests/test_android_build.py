@@ -26,6 +26,12 @@ class AndroidBuildTests(unittest.TestCase):
             "test -f games/sorting/__init__.py\n"
             "test -f games/sorting/logic.py\n"
             "test -f games/sorting/android.py\n"
+            "test -f games/art.py\n"
+            "test -f games/memory/__init__.py\n"
+            "test -f games/memory/logic.py\n"
+            "test -f games/memory/animals.py\n"
+            "test -f games/memory/celebration.py\n"
+            "test -f games/memory/android.py\n"
             'printf "%s\\n" "$*" >> "$CALLS"\n'
             'env | grep "^P4A_RELEASE_" > "$SIGNING_ENV" || true\n'
             "mkdir -p bin\n"

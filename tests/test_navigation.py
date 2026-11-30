@@ -6,6 +6,9 @@ from main import App
 from games.maze.view import MazeGame
 from games.sorting.logic import BINS
 from games.sorting.view import SortingGame
+from games.memory.view import MemoryGame
+from games.memory.celebration import FRAMES
+from games.memory.logic import card_rect
 
 
 class NavigationTests(unittest.TestCase):
@@ -79,6 +82,85 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(game.run.index, 0)
         self.button("← Menu").invoke()
         self.assertIsNotNone(self.button("Sorting"))
+
+    def test_memory_mismatch_restart_and_back(self):
+        self.button("Memory").invoke()
+        self.button("Start").invoke()
+        game = self.app.current_screen
+        self.assertIsInstance(game, MemoryGame)
+        first = 0
+        second = next(i for i, card in enumerate(game.run.cards)
+                      if card != game.run.cards[first])
+
+        def tap(i):
+            game.press(SimpleNamespace(x=75 + i % 4 * 170, y=65 + i // 4 * 195))
+
+        tap(first)
+        tap(second)
+        self.assertIsNotNone(game.hide_job)
+        self.assertEqual(len(game.run.revealed), 2)
+        self.button("Play again").invoke()
+        self.assertIsNone(game.hide_job)
+        self.assertEqual(game.run.revealed, [])
+        first = 0
+        second = next(i for i, card in enumerate(game.run.cards)
+                      if card != game.run.cards[first])
+        tap(first)
+        tap(second)
+        self.button("← Options").invoke()
+        self.assertIsNone(game.hide_job)
+        self.button("Back").invoke()
+        self.assertIsNotNone(self.button("Memory"))
+
+    def test_memory_celebrates_win_and_cancels_on_restart_and_exit(self):
+        self.button("Memory").invoke()
+        self.button("Start").invoke()
+        game = self.app.current_screen
+
+        def win():
+            for animal in set(game.run.cards):
+                for i, card in enumerate(game.run.cards):
+                    if card == animal:
+                        game.press(SimpleNamespace(x=75 + i % 4 * 170,
+                                                   y=65 + i // 4 * 195))
+
+        win()
+        self.assertTrue(game.run.won)
+        self.assertIsNotNone(game.celebration_job)
+        self.button("Play again").invoke()
+        self.assertIsNone(game.celebration_job)
+        self.assertIsNone(game.celebration_frame)
+        win()
+        game.after_cancel(game.celebration_job)
+        game.celebration_frame = FRAMES
+        game.animate_celebration()
+        self.assertIsNone(game.celebration_job)
+        self.assertIsNone(game.celebration_frame)
+        self.assertTrue(game.run.won)
+        self.button("Play again").invoke()
+        win()
+        self.button("← Options").invoke()
+        self.assertIsNone(game.celebration_job)
+
+    def test_memory_card_selection_is_kept_on_restart_and_back(self):
+        self.button("Memory").invoke()
+        for cards in (6, 8, 12):
+            self.app.memory_cards.set(cards)
+            self.button("Start").invoke()
+            game = self.app.current_screen
+            self.assertEqual(len(game.run.cards), cards)
+            self.button("Play again").invoke()
+            self.assertEqual(len(game.run.cards), cards)
+            for i in range(len(game.run.cards)):
+                x, y, width, height = card_rect(i, game.pairs)
+                game.press(SimpleNamespace(x=x + width / 2, y=y + height / 2))
+                self.assertIn(i, game.run.matched | set(game.run.revealed))
+                if len(game.run.revealed) == 2:
+                    game.after_cancel(game.hide_job)
+                    game.hide_job = None
+                    game.hide_mismatch()
+            self.button("← Options").invoke()
+            self.assertEqual(self.app.memory_cards.get(), cards)
 
 
 if __name__ == "__main__":
