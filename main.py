@@ -2,6 +2,7 @@ import tkinter as tk
 
 from games.maze.view import MazeGame
 from games.maze.themes import COLORS, THEMES
+from games.sorting.view import SortingGame
 
 
 class App:
@@ -29,6 +30,10 @@ class App:
             width=18,
             command=self.show_maze_options,
         ).pack()
+        tk.Button(
+            self.current_screen, text="Sorting", font=("Arial", 18), width=18,
+            command=self.show_sorting,
+        ).pack(pady=(10, 0))
 
     def show_maze_options(self) -> None:
         self.current_screen.destroy()
@@ -56,6 +61,11 @@ class App:
             theme=self.maze_theme.get(), color=self.maze_color.get(),
         )
         self.current_screen.pack(padx=12, pady=12, fill="both", expand=True)
+
+    def show_sorting(self) -> None:
+        self.current_screen.destroy()
+        self.current_screen = SortingGame(self.root, self.show_menu)
+        self.current_screen.pack(padx=12, pady=12)
 
 
 def main() -> None:

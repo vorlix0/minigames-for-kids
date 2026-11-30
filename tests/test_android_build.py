@@ -23,6 +23,9 @@ class AndroidBuildTests(unittest.TestCase):
         stub.write_text(
             "#!/usr/bin/env bash\n"
             "set -eu\n"
+            "test -f games/sorting/__init__.py\n"
+            "test -f games/sorting/logic.py\n"
+            "test -f games/sorting/android.py\n"
             'printf "%s\\n" "$*" >> "$CALLS"\n'
             'env | grep "^P4A_RELEASE_" > "$SIGNING_ENV" || true\n'
             "mkdir -p bin\n"

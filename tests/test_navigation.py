@@ -1,8 +1,11 @@
 import tkinter as tk
 import unittest
+from types import SimpleNamespace
 
 from main import App
 from games.maze.view import MazeGame
+from games.sorting.logic import BINS
+from games.sorting.view import SortingGame
 
 
 class NavigationTests(unittest.TestCase):
@@ -46,6 +49,36 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(self.app.maze_color.get(), "Red")
         self.button("Back").invoke()
         self.assertIsNotNone(self.button("Maze"))
+
+    def test_sorting_navigation_and_interactions(self):
+        self.button("Sorting").invoke()
+        game = self.app.current_screen
+        self.assertIsInstance(game, SortingGame)
+        texts = [game.canvas.itemcget(item, "text")
+                 for item in game.canvas.find_all()
+                 if game.canvas.type(item) == "text"]
+        self.assertNotIn(game.run.current[0], texts)
+
+        correct = next(i for i, bin_info in enumerate(BINS)
+                       if bin_info[0] == game.run.current[1])
+        wrong = (correct + 1) % len(BINS)
+        game.choose_at(93 + wrong * 156, 330)
+        self.assertEqual(game.run.index, 0)
+        self.assertEqual(game.message, "Try another bin!")
+        game.press(SimpleNamespace(x=400, y=150))
+        game.drag(SimpleNamespace(x=93 + correct * 156, y=330))
+        game.release(SimpleNamespace(x=93 + correct * 156, y=330))
+        self.assertEqual(game.run.index, 1)
+        while game.run.current:
+            game.redraw()
+            correct = next(i for i, bin_info in enumerate(BINS)
+                           if bin_info[0] == game.run.current[1])
+            game.press(SimpleNamespace(x=93 + correct * 156, y=330))
+        self.assertEqual(game.run.index, 10)
+        self.button("Play again").invoke()
+        self.assertEqual(game.run.index, 0)
+        self.button("← Menu").invoke()
+        self.assertIsNotNone(self.button("Sorting"))
 
 
 if __name__ == "__main__":

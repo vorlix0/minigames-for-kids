@@ -1,6 +1,6 @@
 # Minigames for Kids
 
-A collection of simple minigames written in Python. The first game is a maze.
+A collection of simple minigames written in Python: a maze and a sorting game.
 
 ## Getting Started
 
@@ -27,6 +27,13 @@ Leaving the path returns the marker to the start.
 The **Restart** button restarts the current maze. **Options** returns to the
 maze settings, where **Back** returns to the minigame selection screen.
 
+## Sorting
+
+Select **Sorting** from the menu. Drag each item to its matching bin, or
+tap/click the bin. There are five bins and two items for each bin in every
+round. A wrong choice invites another try; there is no timer or penalty.
+Select **Play again** for a new round, or **Menu** to return to the games.
+
 ## Android
 
 Build a debug APK and release AAB in Ubuntu or WSL with the Android SDK license accepted:
@@ -49,7 +56,7 @@ first build downloads the Android build tools.
 
 ### GitHub releases
 
-Push a tag matching `version` in `android/buildozer.spec` (for example `v0.7`)
+Push a tag matching `version` in `android/buildozer.spec` (for example `v0.8`)
 to run the Android release workflow. The resulting GitHub Release contains a
 debug APK and an AAB, signed when all signing secrets are available and unsigned
 otherwise. The workflow does not upload to Google Play.
@@ -91,8 +98,8 @@ After committing and pushing the workflow and app changes, create and push a
 new matching tag:
 
 ```bash
-git tag v0.7
-git push origin v0.7
+git tag v0.8
+git push origin v0.8
 ```
 
 Use a new version and tag for each release.
